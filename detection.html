@@ -165,7 +165,32 @@
 
                         <p id="speechStatus" aria-live="polite"></p>
                     </div>
+<!-- HINDI TRANSLATION & AUDIO -->
+                    <div class="speech-section" id="hindiTranslationSection">
+                        <div>
+                            <h3>Hindi Translation (हिन्दी)</h3>
+                            <p>Translate recognized or converted text into Hindi and listen.</p>
+                        </div>
 
+                        <div class="text-actions">
+                            <button id="translateHindiBtn" type="button" class="secondary-button">
+                                Translate to Hindi
+                            </button>
+
+                            <button id="speakHindiBtn" type="button" class="primary-button">
+                                ▶ Speak Hindi
+                            </button>
+                        </div>
+
+                        <textarea
+                            id="hindiOutputText"
+                            rows="3"
+                            placeholder="Hindi translation will appear here..."
+                            style="width:100%; margin-top:10px;"
+                        ></textarea>
+
+                        <p id="hindiStatus" aria-live="polite"></p>
+                    </div>
                 </div>
 
             </section>
