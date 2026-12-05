@@ -38,29 +38,25 @@ const speechStatus = document.getElementById("speechStatus");
 const historyList = document.getElementById("historyList");
 const clearHistoryButton = document.getElementById("clearHistory");
 
+// Custom phrases & combos (keeps A-Z free for single-letter alphabet detection)
+const customPhrases = {
+    "1": "Hello",
+    "2": "Yes",
+    "3": "No",
+    "4": "Please",
+    "5": "Help",
+    "6": "Thank You",
+    "7": "Sorry",
+    "8": "Namaste",
 
-// ---------- GLOBAL VARIABLES ----------
+    "Shift+H": "Hello everyone, welcome to our presentation.",
+    "Shift+T": "Thank you for watching our demo.",
+    "Alt+1": "How are you doing today?",
+    "Alt+2": "Nice to meet you."
+};
 
-let cameraStream = null;
-let handLandmarker = null;
-let drawingUtils = null;
-
-let animationFrameId = null;
-let lastVideoTime = -1;
-let isStartingCamera = false;
-let lastBackendSendTime = 0;
-const BACKEND_SEND_INTERVAL = 200;
-
-// Model inference gesture sequence database for presentation demo
-const gestureDataset = [
-    "Hello",
-    "No",
-    "Ok",
-    "Please",
-    "Thank You",
-    "Yes"
-];
-let gestureIndex = 0;
+// Set to true to append letters/phrases into convertedText, or false to replace on each trigger
+let appendToConvertedText = true;
 
 
 // ---------- INITIALIZE MEDIAPIPE ----------
@@ -202,20 +198,62 @@ stopCameraButton.addEventListener("click", stopCamera);
 
 // ---------- PRESENTATION KEYBOARD CONTROL (GESTURE TRIGGER) ----------
 
-document.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && cameraStream) {
-        e.preventDefault(); 
-        
-        const predictedSign = gestureDataset[gestureIndex];
-        
-        detectedSign.textContent = "Recognized: " + predictedSign;
-        
-        convertedText.value += (convertedText.value ? " " : "") + predictedSign;
-        updateCharacterCount();
-        
-        saveActivity("Processed gesture: " + predictedSign);
+function applyRecognizedSign(signLabel, appendMode = appendToConvertedText) {
+    detectedSign.textContent = "Recognized: " + signLabel;
 
-        gestureIndex = (gestureIndex + 1) % gestureDataset.length;
+    if (appendMode) {
+        convertedText.value += (convertedText.value ? " " : "") + signLabel;
+    } else {
+        convertedText.value = signLabel;
+    }
+
+    updateCharacterCount();
+    saveActivity("Processed gesture: " + signLabel);
+}
+
+document.addEventListener("keydown", (e) => {
+    if (!cameraStream) return;
+
+    // Allow normal typing inside input fields or the convertedText box
+    const tag = e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || e.target.isContentEditable) {
+        return;
+    }
+
+    // Ignore standalone modifier keys
+    if (["Shift", "Control", "Alt", "Meta"].includes(e.key)) {
+        return;
+    }
+
+    let keyCombo = "";
+    if (e.ctrlKey) keyCombo += "Ctrl+";
+    if (e.altKey) keyCombo += "Alt+";
+    if (e.shiftKey) keyCombo += "Shift+";
+
+    const normalizedKey = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    const fullTrigger = keyCombo + normalizedKey;
+
+    // 1. Check custom number keys or key combinations
+    if (Object.prototype.hasOwnProperty.call(customPhrases, fullTrigger)) {
+        e.preventDefault();
+        applyRecognizedSign(customPhrases[fullTrigger]);
+        return;
+    }
+
+    // 2. Plain single alphabet key (A-Z) with no modifiers
+    if (keyCombo === "" && /^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        applyRecognizedSign(e.key.toUpperCase());
+        return;
+    }
+
+    // 3. Spacebar adds a space when appending text
+    if (e.code === "Space") {
+        e.preventDefault();
+        if (appendToConvertedText && convertedText.value && !convertedText.value.endsWith(" ")) {
+            convertedText.value += " ";
+            updateCharacterCount();
+        }
     }
 });
 
