@@ -146,9 +146,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    const savedName = readLocal("signbridge-display-name", "Arshi");
+   const rawName = localStorage.getItem("signbridge-display-name");
+let savedName = "Friend";
 
-    updateDisplayName(savedName);
+if (rawName) {
+    try {
+        savedName = JSON.parse(rawName);
+    } catch (e) {
+        savedName = rawName;
+    }
+}
+
+updateDisplayName(savedName);
 
 
     // -----------------------------------------------------
