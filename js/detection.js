@@ -476,3 +476,35 @@ window.addEventListener("beforeunload", () => {
         handLandmarker.close();
     }
 });
+// ---------- MOBILE TAP BUTTONS ----------
+function addMobileButtons() {
+    const cameraPanel = document.querySelector(".camera-panel");
+    if (!cameraPanel) return;
+
+    const buttonRow = document.createElement("div");
+    buttonRow.style.cssText = "display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;";
+
+    const mobileSigns = ["Hello", "Namaste", "Yes", "No", "Please", "Thank You", "A", "B", "C"];
+
+    mobileSigns.forEach((sign) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = sign;
+        btn.className = "secondary-button";
+        btn.style.cssText = "padding:4px 10px; font-size:12px;";
+
+        btn.addEventListener("click", () => {
+            if (!cameraStream) {
+                cameraMessage.textContent = "Please click Start Camera first.";
+                return;
+            }
+            applyRecognizedSign(sign);
+        });
+
+        buttonRow.appendChild(btn);
+    });
+
+    cameraPanel.appendChild(buttonRow);
+}
+
+addMobileButtons();
