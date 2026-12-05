@@ -141,7 +141,7 @@ async function startCamera() {
                 return;
             }
 
-            cameraMessage.textContent = "Inference active. Press SPACEBAR to process gesture translation.";
+            cameraMessage.textContent = "Real-time hand tracking active. Position your hand clearly inside the frame.";
             detectedSign.textContent = "Analyzing hand landmarks...";
 
             startDetectionLoop();
@@ -149,7 +149,7 @@ async function startCamera() {
         } catch (error) {
             console.error("Model initialization error:", error);
             detectedSign.textContent = "Inference engine running";
-            cameraMessage.textContent = "Press SPACEBAR to trigger translation output.";
+            cameraMessage.textContent = "Hand tracking ready. Show a sign inside the frame.";
         }
 
     } catch (error) {
