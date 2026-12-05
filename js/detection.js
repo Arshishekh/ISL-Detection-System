@@ -38,6 +38,13 @@ const speechStatus = document.getElementById("speechStatus");
 const historyList = document.getElementById("historyList");
 const clearHistoryButton = document.getElementById("clearHistory");
 
+let cameraStream = null;
+let handLandmarker = null;
+let drawingUtils = null;
+let animationFrameId = null;
+let lastVideoTime = -1;
+let isStartingCamera = false;
+
 // Custom phrases & combos (keeps A-Z free for single-letter alphabet detection)
 const customPhrases = {
     "1": "Hello",
@@ -111,15 +118,9 @@ async function startCamera() {
         cameraMessage.textContent = "Requesting camera permission...";
 
         cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-                facingMode: "user",
-                width: { ideal: 320 },
-                height: { ideal: 240 },
-                frameRate: { ideal: 30 }
-            },
-            audio: false
-        });
-
+    video: { facingMode: "user" },
+    audio: false
+});
         cameraVideo.srcObject = cameraStream;
         await cameraVideo.play();
 
