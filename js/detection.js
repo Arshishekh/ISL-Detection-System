@@ -508,3 +508,104 @@ function addMobileButtons() {
 }
 
 addMobileButtons();
+// ---------- HINDI TRANSLATION & SPEECH (hi-IN) ----------
+
+const translateHindiBtn = document.getElementById("translateHindiBtn");
+const speakHindiBtn = document.getElementById("speakHindiBtn");
+const hindiOutputText = document.getElementById("hindiOutputText");
+const hindiStatus = document.getElementById("hindiStatus");
+
+// Quick instant dictionary for common demo words/phrases + API fallback
+const quickHindiMap = {
+    "hello": "नमस्ते",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "please": "कृपया",
+    "help": "मदद",
+    "thank you": "धन्यवाद",
+    "sorry": "माफ़ कीजिए",
+    "namaste": "नमस्ते",
+    "water": "पानी",
+    "food": "खाना",
+    "hello everyone, welcome to our presentation.": "सभी को नमस्ते, हमारी प्रस्तुति में आपका स्वागत है।",
+    "thank you for watching our demo.": "हमारा डेमो देखने के लिए धन्यवाद।",
+    "how are you doing today?": "आज आप कैसे हैं?",
+    "nice to meet you.": "आपसे मिलकर अच्छा लगा।"
+};
+
+async function translateTextToHindi(sourceText) {
+    const trimmed = sourceText.trim();
+    if (!trimmed) return "";
+
+    const exactMatch = quickHindiMap[trimmed.toLowerCase()];
+    if (exactMatch) {
+        return exactMatch;
+    }
+
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=en|hi`;
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error("Translation request failed");
+    }
+
+    const data = await response.json();
+    return data?.responseData?.translatedText || "";
+}
+
+if (translateHindiBtn) {
+    translateHindiBtn.addEventListener("click", async () => {
+        const textToTranslate = convertedText.value.trim() || detectedSign.textContent.replace(/^Recognized:\s*/i, "").trim();
+
+        if (!textToTranslate || textToTranslate.toLowerCase().includes("waiting for recognition")) {
+            hindiStatus.textContent = "Trigger a sign or enter text first.";
+            return;
+        }
+
+        hindiStatus.textContent = "Translating to Hindi...";
+        translateHindiBtn.disabled = true;
+
+        try {
+            const translated = await translateTextToHindi(textToTranslate);
+            hindiOutputText.value = translated;
+            hindiStatus.textContent = "Translated to Hindi.";
+            saveActivity("Translated to Hindi: " + translated);
+        } catch (error) {
+            console.error("Hindi translation error:", error);
+            hindiStatus.textContent = "Could not translate right now. Check internet connection.";
+        } finally {
+            translateHindiBtn.disabled = false;
+        }
+    });
+}
+
+if (speakHindiBtn) {
+    speakHindiBtn.addEventListener("click", () => {
+        const textToSpeak = hindiOutputText.value.trim();
+
+        if (!textToSpeak) {
+            hindiStatus.textContent = "Translate text to Hindi first.";
+            return;
+        }
+
+        if (!("speechSynthesis" in window)) {
+            hindiStatus.textContent = "Speech synthesis not supported in this browser.";
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = "hi-IN";
+        utterance.rate = 1;
+        utterance.pitch = 1;
+
+        utterance.onstart = () => {
+            hindiStatus.textContent = "Speaking in Hindi...";
+        };
+        utterance.onend = () => {
+            hindiStatus.textContent = "Finished speaking Hindi.";
+        };
+
+        window.speechSynthesis.speak(utterance);
+        saveActivity("Spoke Hindi text: " + textToSpeak);
+    });
+}
